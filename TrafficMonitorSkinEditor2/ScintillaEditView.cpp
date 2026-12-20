@@ -64,6 +64,7 @@ void CScintillaEditView::SetTextW(const std::wstring& text)
     {
         char* str = new char[size + 1];
         WideCharToMultiByte(CP_UTF8, 0, text.c_str(), text.size(), str, size, NULL, NULL);
+        str[size] = '\0';
         SendMessage(SCI_SETTEXT, size, (LPARAM)str);
         delete[] str;
     }
@@ -95,9 +96,14 @@ const wchar_t* CScintillaEditView::GetTextW(int& size)
     SendMessage(SCI_GETTEXT, length + 1, reinterpret_cast<LPARAM>(buf));
 
     size = MultiByteToWideChar(CP_UTF8, 0, buf, length, NULL, 0);
-    if (size <= 0) return nullptr;
+    if (size <= 0)
+    {
+        delete[] buf;
+        return nullptr;
+    }
     wchar_t* str_unicode = new wchar_t[size + 1];
     MultiByteToWideChar(CP_UTF8, 0, buf, length, str_unicode, size);
+    str_unicode[size] = L'\0';
     //text.assign(str_unicode, size);
     //delete[] str_unicode;
     delete[] buf;
